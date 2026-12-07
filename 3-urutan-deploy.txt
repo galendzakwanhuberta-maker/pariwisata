@@ -1,0 +1,42 @@
+DEPLOY DARI PC LAB - HANYA LEWAT BROWSER (tanpa CLI, tanpa flashdisk, tanpa pdo_pgsql)
+=====================================================================================
+Jendela INCognito. Jangan centang "remember me". Logout semua akun setelah selesai.
+
+ 1. Salin file kit ke ROOT proyek:
+      Dockerfile, Caddyfile, docker-entrypoint.sh, vercel.json, .dockerignore, .vercelignore
+    Terapkan patch di 2-patch-kode.txt (trustProxies, forceScheme https, config/database.php pgsql).
+    Pastikan nama file BENAR (tidak berakhiran .txt).
+ 2. APP_KEY: cukup buat sendiri tanpa PHP -> jalankan di terminal:
+      php artisan key:generate --show
+    Atau pakai APP_KEY yang SAMA seperti latihan (simpan di draft email ke dirimu sendiri). Boleh dipakai ulang.
+ 3. Push ke repo GitHub milikmu:
+      git remote -v   (kalau remote masih repo dosen: git remote set-url origin URL_REPO_BARU)
+      git add .  &&  git commit -m "fix + deploy kit"  &&  git push -u origin main
+ 4. vercel.com (login GitHub) > Add New > Project > Import repo > Framework: Other > JANGAN Deploy dulu.
+    (kalau terlanjur deploy dan error, tidak apa-apa)
+ 5. Project > Storage > Create Database > Neon (Singapore, Free) > Connect semua environment
+    Prefix variabel: DATABASE (bukan STORAGE).
+ 6. Project > Settings > Environment Variables (Type: Config atau Secret, boleh):
+      APP_NAME="Nama Aplikasi"
+      APP_KEY=base64:HASIL_LANGKAH_2
+      APP_URL=https://NAMA-PROJECT.vercel.app
+      APP_ENV=production
+      APP_DEBUG=false
+      DB_CONNECTION=pgsql
+      SESSION_DRIVER=database
+      CACHE_STORE=database
+      QUEUE_CONNECTION=sync
+      MAIL_MAILER=log
+      RUN_SEED=1          (hanya di deploy PERTAMA jika ada seeder; setelah itu ubah jadi 0)
+      ADMIN_PASSWORD=...  (jika seeder memakainya)
+    Untuk DB_URL: salin nilai DATABASE_URL_UNPOOLED dari Neon (Connect > matikan Connection pooling)
+      DB_URL="postgresql://...neon.tech/neondb?sslmode=require"
+    (jika DB_URL tidak diisi, config memakai DATABASE_URL (pooled) - biasanya tetap jalan.)
+ 7. Deployments > Redeploy (atau push commit baru). Migrasi jalan otomatis saat container hidup.
+ 8. Buka URL. Error? Project > Logs, cari baris "[entrypoint]" dan baris error teratas.
+ 9. Domain beda dari APP_URL? Ubah APP_URL, Redeploy.
+10. SELESAI: logout GitHub, Vercel, Neon; tutup incognito; hapus folder proyek dari PC.
+
+CATATAN
+ - Tidak ada upload permanen di Vercel (filesystem sementara). Gambar upload hilang -> normal.
+ - Soal MySQL di lab? Deploy tetap ke Neon (Postgres). Hindari fitur khusus MySQL di migrasi/query.

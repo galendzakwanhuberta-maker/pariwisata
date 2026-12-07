@@ -1,0 +1,42 @@
+PATCH KODE YANG BIASANYA PERLU DI PROYEK DOSEN
+===============================================
+
+1) bootstrap/app.php  (di dalam ->withMiddleware(function (Middleware $middleware): void { ... }))
+   $middleware->trustProxies(at: '*');
+
+2) config/database.php  (ganti seluruh blok 'pgsql' => [ ... ],)
+   'pgsql' => [
+       'driver' => 'pgsql',
+       'url' => env('DB_URL', env('DATABASE_URL')),
+       'host' => env('DB_HOST', '127.0.0.1'),
+       'port' => env('DB_PORT', '5432'),
+       'database' => env('DB_DATABASE', 'laravel'),
+       'username' => env('DB_USERNAME', 'root'),
+       'password' => env('DB_PASSWORD', ''),
+       'charset' => env('DB_CHARSET', 'utf8'),
+       'prefix' => '',
+       'prefix_indexes' => true,
+       'search_path' => 'public',
+       'sslmode' => env('DB_SSLMODE', 'prefer'),
+       'options' => extension_loaded('pdo_pgsql') ? [
+           PDO::ATTR_EMULATE_PREPARES => true,
+       ] : [],
+   ],
+
+3) Jika ada kolom avatar / URL panjang bertipe string, buat migration:
+   php artisan make:migration ubah_kolom_avatar_jadi_text --table=users
+   up():   $table->text('avatar')->nullable()->change();
+   down(): $table->string('avatar')->nullable()->change();
+
+4) Jika ada login Google tanpa password: pastikan kolom users.password nullable.
+
+5) routes/console.php (hanya untuk Hostinger, queue lewat cron):
+   use Illuminate\Support\Facades\Schedule;
+   Schedule::command('queue:work --stop-when-empty --tries=3')->everyMinute()->withoutOverlapping();
+
+6) .gitignore: pastikan ada baris  .env  dan  .env.neon
+
+7) app/Providers/AppServiceProvider.php  (di dalam boot(), tambah use di atas file)
+   use Illuminate\Support\Facades\URL;
+   if (config('app.env') === 'production') { URL::forceScheme('https'); }
+   (tanpa ini formulir login/register memakai http:// -> peringatan "not secure" / 419)

@@ -1,0 +1,6 @@
+DEPLOY KIT v2 (Vercel container + Neon) - migrasi otomatis, tanpa CLI.
+Isi: Dockerfile, Caddyfile, docker-entrypoint.sh, vercel.json, .dockerignore, .vercelignore
+Taruh SEMUA file ini di ROOT proyek. Jangan sampai berakhiran .txt (Windows suka menambahkannya).
+Cek di CMD: dir /a   -> nama harus persis "Dockerfile", "Caddyfile", ".dockerignore", dst.
+File docker-entrypoint.sh wajib ada, kalau tidak build gagal.
+Baca 2-patch-kode.txt lalu 3-urutan-deploy.txt.
